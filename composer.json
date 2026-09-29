@@ -1,0 +1,27 @@
+{
+  "name": "bertkoor/wt-module-old-nicknames",
+  "type": "webtrees-module",
+  "description": "Put quoted nickname into the full display name.",
+  "homepage": "https://github.com/BertKoor/wt-module-old-nicknames",
+  "support": {
+    "issues": "https://github.com/BertKoor/wt-module-old-nicknames/issues"
+  },
+  "authors": [
+    {
+      "name": "Bert Koorengevel",
+      "homepage": "https://github.com/BertKoor",
+      "role": "Developer"
+    }
+  ],
+  "license": [
+    "GPL-3.0-or-later"
+  ],
+  "require": {
+    "php": ">=8.0",
+    "fisharebest/webtrees": "~2.1"
+  },
+  "conflict": {
+    "fisharebest/webtrees": "<2.1"
+  },
+  "disclaimer": "This project does NOT use PHP Composer. This file is used only for convenience, to hold metadata about the project."
+}
