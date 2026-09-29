@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace BertKoor\WtModule\OldNicknames;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Module\ModuleCustomTrait;
 use Fisharebest\Webtrees\GedcomRecord;
@@ -31,6 +32,7 @@ use Fisharebest\Webtrees\Module\ModuleDataFixTrait;
 use Fisharebest\Webtrees\Services\DataFixService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\View;
+use Fisharebest\Webtrees\Webtrees;
 use Illuminate\Support\Collection;
 
 use function assert;
@@ -46,7 +48,7 @@ class OldNicknames extends AbstractModule implements ModuleCustomInterface, Modu
 
     const GITHUB_USER = 'bertkoor';
     const GITHUB_REPO = 'wt-module-old-nicknames';
-    const THIS_VERSION = '1.0.1';
+    const THIS_VERSION = '1.1.0';
 
     /** @var DataFixService */
     private $data_fix_service;
@@ -152,7 +154,7 @@ class OldNicknames extends AbstractModule implements ModuleCustomInterface, Modu
     public function doesRecordNeedUpdate(GedcomRecord $record, array $params): bool
     {
         assert($record instanceof Individual);
-        foreach ($record->facts(['NAME'], false, Auth::PRIV_HIDE, true) as $nameFact) {
+        foreach ($record->facts(['NAME'], false, $this->accessLevelHidden(), true) as $nameFact) {
             if ($this->doesNameNeedUpdate($nameFact)) {
                 return true;
             }
@@ -173,7 +175,7 @@ class OldNicknames extends AbstractModule implements ModuleCustomInterface, Modu
         $old = [];
         $new = [];
 
-        foreach ($record->facts(['NAME'], false, Auth::PRIV_HIDE, true) as $nameFact) {
+        foreach ($record->facts(['NAME'], false, $this->accessLevelHidden(), true) as $nameFact) {
             $old[] = $nameFact->gedcom();
             $new[] = $this->updateNameGedcom($nameFact);
         }
@@ -204,7 +206,7 @@ class OldNicknames extends AbstractModule implements ModuleCustomInterface, Modu
      */
     public function updateRecord(GedcomRecord $record, array $params): void
     {
-        foreach ($record->facts(['NAME'], false, Auth::PRIV_HIDE, true) as $nameFact) {
+        foreach ($record->facts(['NAME'], false, $this->accessLevelHidden(), true) as $nameFact) {
             if ($this->doesNameNeedUpdate($nameFact)) {
                 $record->updateFact($nameFact->id(), $this->updateNameGedcom($nameFact), false);
             }
@@ -230,6 +232,11 @@ class OldNicknames extends AbstractModule implements ModuleCustomInterface, Modu
             return substr_replace($old_gedcom, ' "' . $nick . '" /', $pos, 2);
         }
         return $old_gedcom;
+    }
+
+    private function accessLevelHidden(): Auth | AccessLevel
+    {
+        return (Webtrees::VERSION < '2.3') ? Auth::PRIV_HIDE : AccessLevel::Hidden;
     }
 
 }

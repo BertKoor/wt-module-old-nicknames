@@ -110,24 +110,34 @@ will be altered to:
 2 NICK Chalky
 ````
 
+## Release notes
+| Version | Released    | Notes                                     |
+|---------|-------------|-------------------------------------------|
+| 1.0.0   | 17 DEC 2025 | Initial release                           |
+| 1.0.1   | 25 DEC 2025 | Fixed issue: nickname may contain a slash |
+| 1.1.0   | 29 SEP 2026 | Prepared for webtrees 2.3                 |
+
 ## Compatibility
 
-### webtrees 2.2
-This module is primarily developed for, and tested with webtrees 2.2.4 running under PHP 8.4.
-
-### webtrees 2.1
-This module is tested with webtrees 2.1.25 under PHP 7.4 and 8.2, and it seems to work.
+### webtrees 1.7
+Now seriously, if you are still on webtrees 1.7 then you do not need this module.
 
 ### webtrees 2.0
 It is generally discouraged to run this version of webtrees and PHP7 it is based on.
 _You really should upgrade._ Nevertheless, I have tested this out of curiosity.
 The datafix seems to work, but enhanced editing does not work.
 
-### webtrees 1.7
-Now seriously, if you are still on webtrees 1.7 then you do not need this module.
+### webtrees 2.1
+This module is tested with webtrees 2.1.25 under PHP 7.4 and 8.2, and it seems to work.
+
+### webtrees 2.2
+This module is primarily developed for, and tested with webtrees 2.2.4 running under PHP 8.4.
+
+### webtrees 2.3
+This module is tested with webtrees 2.3.0-dev (still under construction) under PHP 8.5, and it seems to work.
 
 ### combined with Vesta Classic Look & Feel
-This module is tested in combination with the Vesta Classic Look & Feel module.
+This module was tested in combination with the Vesta Classic Look & Feel module.
 No conflicts were found, both modules still worked as designed.
 
 If displaying the nickname was the only reason you used Vesta Classic Look & Feel,
@@ -150,7 +160,7 @@ The end result looks like this:
      * `module.php`
      * `OldNicknames.php`
 
-The files `latest-version.txt` and this `README.md` are not required to be uploaded to your server, but won't do any harm.
+The files `composer.json`, `latest-version.txt` and this `README.md` are not required to be uploaded to your server, but won't do any harm.
 
 ## Privacy, telemetry, tracking, etc.
 Privacy: yes. Tracking: no. 
@@ -176,5 +186,5 @@ This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
 See the GNU General Public License for more details:
-<https://www.gnu.org/licenses/>
+<https://www.gnu.org/licenses/gpl.html>
 ````
