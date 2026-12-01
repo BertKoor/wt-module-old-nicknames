@@ -134,13 +134,9 @@ class OldNicknames extends AbstractModule implements ModuleCustomInterface, Modu
      */
     protected function individualsToFix(Tree $tree, array $params): ?Collection
     {
-        $result = $this->individualsToFixQuery($tree, $params)
+        return $this->individualsToFixQuery($tree, $params)
             ->where('i_gedcom', 'LIKE', "%\n2 NICK %") // there is a nickname tag
-            ->where('i_gedcom', 'LIKE', "%\n1 NAME % /%/%\n%") // display name contains slashed surname
-            ->where('i_gedcom', 'NOT LIKE', "%\n1 NAME % \"%\" /%/%\n%") // display name does not contain quotes
             ->pluck('i_id');
-        error_log('OldNickNames result size: ' . count($result));
-        return $result;
     }
 
     /**
@@ -186,14 +182,10 @@ class OldNicknames extends AbstractModule implements ModuleCustomInterface, Modu
         return $this->data_fix_service->gedcomDiff($record->tree(), $old, $new);
     }
 
-    private function doesNameNeedUpdate(Fact $nameFact) : bool
+    private function doesNameNeedUpdate(Fact $nameFact): bool
     {
         $nick = $nameFact->attribute('NICK');
-        if ($nick != '') {
-            return preg_match('/ \/.*\//', $nameFact->value()) &&
-                !strpos($nameFact->value(),'"' . $nick . '"');
-        }
-        return false;
+        return $nick !== '' && $this->nameWithNickname($nameFact->value(), $nick) !== null;
     }
 
     /**
@@ -226,15 +218,38 @@ class OldNicknames extends AbstractModule implements ModuleCustomInterface, Modu
         if ($nick === '') {
             return $old_gedcom;
         }
-        $old_name = $nameFact->value();
-        $pos = strpos($old_gedcom, ' /');
-        if ($pos !== false) {
-            return substr_replace($old_gedcom, ' "' . $nick . '" /', $pos, 2);
+        $new_value = $this->nameWithNickname($nameFact->value(), $nick);
+        if ($new_value === null) {
+            return $old_gedcom;
         }
-        return $old_gedcom;
+        // replace only the first line ("1 NAME ..."), keep the subtags
+        $eol = strpos($old_gedcom, "\n");
+        $rest = ($eol === false) ? '' : substr($old_gedcom, $eol);
+        return '1 NAME ' . $new_value . $rest;
     }
 
-    private function accessLevelHidden(): Auth | AccessLevel
+    /**
+     * Put the quoted nickname into a NAME value.
+     *
+     * @return string|null the new NAME value, or null when nothing needs to change
+     */
+    private function nameWithNickname(string $value, string $nick): ?string
+    {
+        $quoted = '"' . $nick . '"';
+        if (strpos($value, $quoted) !== false) {
+            return null; // already present
+        }
+        $slash = strpos($value, '/');
+        if ($slash === false) {
+            // no surname part at all: "Martin" => "Martin "Chalky""
+            return trim($value . ' ' . $quoted);
+        }
+        $before = rtrim(substr($value, 0, $slash)); // given names, may be empty
+        $after  = substr($value, $slash);           // "/White/" or "//", plus any suffix
+        return ($before === '' ? '' : $before . ' ') . $quoted . ' ' . $after;
+    }
+
+    private function accessLevelHidden(): int | AccessLevel
     {
         return (Webtrees::VERSION < '2.3') ? Auth::PRIV_HIDE : AccessLevel::Hidden;
     }
